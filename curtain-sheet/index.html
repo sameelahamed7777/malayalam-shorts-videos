@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Curtain measurement sheet</title>
-<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres, with a photo if needed. Each page has a project name and room number at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres, with a photo if needed. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -34,7 +34,8 @@ main{display:grid;gap:16px;padding-top:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top b{font-size:18px}.top div{display:flex;gap:6px}
 label{font-size:14px;font-weight:600;display:block}
-input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5px solid #a08a63;border-radius:8px;padding:0 10px;background:#fff;color:#153640}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size:17px;border:1.5px solid #a08a63;border-radius:8px;padding:0 10px;background:#fff;color:#153640}
 .kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kind button{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;background:#fff;color:#153640;border:1.5px solid #a08a63}
 .kind button[aria-pressed=true]{background:#12505f;color:#fff;border-color:#12505f}
@@ -67,6 +68,7 @@ input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5p
 <div class="left">
 <label class="room" for="proj"><span>Project name</span><input type="text" id="proj" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="Customer or site" disabled></label>
 <label class="room" for="room"><span>Room number</span><input type="text" id="room" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="For this page" disabled></label>
+<label class="room" for="date"><span>Date</span><input type="date" id="date" disabled></label>
 <div id="sheet"><div id="art"></div><img id="logo2" alt=""><div id="hits"></div></div>
 <div class="tools"><p id="msg" role="status">Opening your saved curtains…</p><button id="undo" hidden>Undo</button><label><input type="checkbox" id="hide"> Leave out unused curtains</label><button id="del">Delete page</button></div>
 </div></main>
@@ -76,9 +78,10 @@ input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5p
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const FONT='Arial,Helvetica,sans-serif',INK='#153640',GOLD='#846433',CLOTH='#d3e4e6',FOLD='#4f8792';
-const blank=()=>({k:'one',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,proj:'',room:'',cells:Array.from({length:12},blank)}};
+const day=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const blank=()=>({k:'one',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,proj:'',room:'',date:day(at),cells:Array.from({length:12},blank)}};
 const used=c=>!!(c.n||c.w||c.h||c.p);
-const clean=d=>({at:+d.at||0,proj:String(d.proj||''),room:String(d.room||''),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
+const clean=d=>({at:+d.at||0,proj:String(d.proj||''),room:String(d.room||''),date:/^(\d{4}-\d\d-\d\d)?$/.test(d.date)&&typeof d.date==='string'?d.date:day(+d.at||Date.now()),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
 let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,assets=null,busy=false,fname='curtain-measurements',mod={};
 
 /* ---- drawing, in millimetres; curtain occupies x 2-44, y 13-63 ---- */
@@ -126,7 +129,7 @@ function top(label,t,y,size){ // top right of the page: the value, or a line to 
 }
 function sheet(p){
   let g='';for(let x=5;x<210;x+=5)g+=`M${x} 0V297`;for(let y=5;y<297;y+=5)g+=`M0 ${y}H210`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#e2dacb" stroke-width=".18" fill="none"/>`+top('Project',p.proj,10,6)+top('Room no.',p.room,20,8)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#e2dacb" stroke-width=".18" fill="none"/>`+top('Project',p.proj,9,5.6)+top('Room no.',p.room,16.5,7)+top('Date',p.date.split('-').reverse().join('/'),23,4.6)
     +p.cells.map((c,i)=>$('hide').checked&&!used(c)?'':`<g transform="translate(${pos(i)})">${cell(c)}</g>`).join('')+'</svg>';
 }
 
@@ -145,7 +148,7 @@ function draw(){
   $('k1').setAttribute('aria-pressed',c.k==='one');$('k2').setAttribute('aria-pressed',c.k==='two');
   pic($('ph'),c.p);$('photo').hidden=!assets&&!c.p;$('add-p').hidden=!assets;$('add-p').disabled=busy;$('add-p').textContent=busy?'Adding photo…':c.p?'Change':'Add photo';$('rm-p').hidden=!c.p;
   $('which').textContent='Curtain '+(sel+1);
-  for(const f of['proj','room']){if($(f).value!==page()[f])$(f).value=page()[f];$(f).disabled=!ready}
+  for(const f of['proj','room','date']){if($(f).value!==page()[f])$(f).value=page()[f];$(f).disabled=!ready}
   $('pg').textContent=`Page ${cur+1} of ${pages.length}`;
   $('prev').disabled=!cur;$('next').disabled=cur===pages.length-1;
   $('add').disabled=$('del').disabled=!ready;$('ed').disabled=!ready;$('undo').hidden=!undo;$('save').disabled=!ready||!downloads;
@@ -161,14 +164,16 @@ async function flush(){
   try{
     for(const id of Object.keys(mod)){
       const v=mod[id],p=pages.find(x=>x.id===id);
-      if(p)await col.doc(id).set(JSON.parse(JSON.stringify({at:p.at,proj:p.proj,room:p.room,cells:p.cells})));else await col.doc(id).delete();
+      if(p)await col.doc(id).set(JSON.parse(JSON.stringify({at:p.at,proj:p.proj,room:p.room,date:p.date,cells:p.cells})));else await col.doc(id).delete();
       if(mod[id]===v)delete mod[id];
     }
     saving=false;
     if(Object.keys(mod).length)flush();else say('Saved');
   }catch(e){saving=false;say('Not saved. Retrying; keep this page open.');clearTimeout(timer);timer=setTimeout(flush,5000)}
 }
-function edit(f){const p=page();f(p.cells[sel]);changed(p);draw()}
+function edit(f){const p=page();
+  if(p.date===day(p.at)&&!p.cells.some(used))p.date=day(Date.now()); // a page left blank takes the day it is first filled in
+  f(p.cells[sel]);changed(p);draw()}
 function pick(i){sel=i;draw();const b=$("c"+i);b.style.scrollMarginTop=(innerWidth<760?$("ed").offsetHeight+20:16)+"px";b.style.scrollMarginBottom="16px";b.scrollIntoView({block:"nearest"})}
 function onward(){
   if(sel<11)pick(sel+1);
@@ -180,7 +185,7 @@ function addPage(){const p=newPage();p.proj=page().proj;pages.push(p);cur=pages.
 $('hits').onclick=e=>{const b=e.target.closest('button');if(b&&ready){pick(+b.id.slice(1));$('n').focus({preventScroll:true})}};
 $('n').oninput=()=>edit(c=>c.n=$('n').value);
 for(const f of['w','h'])$(f).oninput=()=>{const v=$(f).value.replace(/,/g,'.').replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');$(f).value=v;edit(c=>c[f]=v)};
-for(const f of['proj','room'])$(f).oninput=()=>{const p=page();p[f]=$(f).value;changed(p);draw()};
+for(const f of['proj','room','date'])$(f).oninput=()=>{const p=page();p[f]=$(f).value;changed(p);draw()};
 $('proj').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('room').focus()};
 $('room').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('room').blur()};
 $('n').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('w').focus()};

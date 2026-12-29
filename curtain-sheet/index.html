@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Curtain measurement sheet</title>
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres. Pages are saved and can be exported as an A4 PDF to print.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#741f2c;color:#fff;font:16px/1.45 Figtree,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+header,main{max-width:1160px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0}
+button,input{font:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:0 16px;font-weight:600;cursor:pointer;background:#f3e4e2;color:#4b111b}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
+#save{background:#ffc93c;color:#2b0a10}
+.pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pages button{background:#8f3543;color:#fff}
+#pg{min-width:88px;text-align:center}
+main{display:grid;gap:16px;padding-top:0}
+#ed{background:#fff;color:#1c1416;border-radius:12px;padding:12px;position:sticky;top:8px;z-index:2;display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:0 6px 18px #0005;border:0;margin:0;align-content:start}
+#ed>*{grid-column:1/-1}#ed>.half{grid-column:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top b{font-size:18px}.top div{display:flex;gap:6px}
+label{font-size:14px;font-weight:600;display:block}
+input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5px solid #a08a8d;border-radius:8px;padding:0 10px;background:#fff;color:#1c1416}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kind button{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;background:#fff;color:#1c1416;border:1.5px solid #a08a8d}
+.kind button[aria-pressed=true]{background:#741f2c;color:#fff;border-color:#741f2c}
+.kind svg{width:32px;height:36px;flex:none;background:#fff;border-radius:4px}
+#sheet{position:relative;background:#fff;box-shadow:0 8px 28px #0006;aspect-ratio:210/297;width:100%;max-width:800px;margin:auto}
+#art svg{display:block;width:100%;height:auto}
+#hits button{position:absolute;background:none;padding:0;min-height:0;border-radius:4px;width:30.5%;height:23.2%}
+#hits button[aria-pressed=true]{box-shadow:0 0 0 3px #e0a100}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:800px;width:100%;margin:auto}
+.tools label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px;font-weight:400}
+.tools input{width:22px;height:22px;accent-color:#ffc93c}
+#msg{margin:0;flex:1 1 200px}
+@media(max-width:759px){#ed{gap:8px}#ed .kind button{min-height:44px}.kind svg{height:32px}}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}#ed{grid-column:2;grid-row:1;top:16px;padding:16px;gap:14px}.left{grid-column:1;grid-row:1}
+.kind button{flex-direction:column;padding:10px}.kind svg{width:72px;height:80px}}
+.left{display:grid;gap:12px}
+</style></head><body>
+<header><h1>Curtain measurements</h1>
+<div class="pages"><button id="prev" aria-label="Previous page">‹</button><span id="pg">Page 1 of 1</span><button id="next" aria-label="Next page">›</button><button id="add">Add page</button><button id="save" style="background:#ffc93c;color:#2b0a10" disabled>Save PDF</button></div></header>
+<main>
+<fieldset id="ed" disabled>
+<div class="top"><b id="which">Curtain 1</b><div><button id="clear" type="button">Clear</button><button id="go" type="button">Next</button></div></div>
+<div class="kind"><button id="k1" type="button"></button><button id="k2" type="button"></button></div>
+<label>Curtain name<input type="text" id="n" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="Hall centre"></label>
+<label class="half">Width (cm)<input type="text" id="w" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="next"></label>
+<label class="half">Height (cm)<input type="text" id="h" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="next"></label>
+</fieldset>
+<div class="left">
+<div id="sheet"><div id="art"></div><div id="hits"></div></div>
+<div class="tools"><p id="msg" role="status">Opening your saved curtains…</p><button id="undo" hidden>Undo</button><label><input type="checkbox" id="hide"> Leave out unused curtains</label><button id="del">Delete page</button></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const FONT='Arial,Helvetica,sans-serif',INK='#1a1a1a',CLOTH='#f9e4e1',FOLD='#b9787c';
+const blank=()=>({k:'one',n:'',w:'',h:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,cells:Array.from({length:12},blank)}};
+const used=c=>!!(c.n||c.w||c.h);
+const clean=d=>({at:+d.at||0,cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||'')}})});
+let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,mod={};
+
+/* ---- drawing, in millimetres; curtain occupies x 2-44, y 13-63 ---- */
+const meas=document.createElement('canvas').getContext('2d');
+const tw=(t,s)=>{meas.font='700 100px '+FONT;return meas.measureText(t).width*s/100};
+const txt=(t,x,y,s,a='middle',b=700)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${b}" text-anchor="${a}" fill="${INK}">${esc(t)}</text>`;
+const line=(d,c=FOLD,w=.3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function curtain(k){
+  let s='';
+  if(k==='two'){
+    const half=`<path d="M2 14H23C22 27 18 38 8.5 44C9.5 51 11 57 13 62.5Q10 64 7.5 62.5T2 62.5C2.4 56 3 50 3.6 44C2.6 34 2 24 2 14Z" fill="${CLOTH}" stroke="${INK}" stroke-width=".55" stroke-linejoin="round"/>`
+      +line('M6 14.5C5.6 26 5 36 4.8 43M10.5 14.5C10 27 8 37 6 43M15 14.5C14 27 11 37 7 43M19 14.5C18 27 14 37 7.8 43M5 46C4.8 52 4.6 57 4.6 62M7 46C7.6 52 8.4 57 9.4 62')
+      +line('M3.2 44.2Q6 45.8 8.9 43.8',INK,1.3);
+    s=half+`<g transform="matrix(-1 0 0 1 46 0)">${half}</g>`;
+  }else{
+    let hem='',f='';for(let i=0;i<7;i++)hem+=`q-3 ${i%2?-1.6:1.6} -6 0`;
+    for(let i=1;i<7;i++){const x=2+i*6;f+=`M${x} 14.5q-.8 6 0 ${i%2?13:10}M${x} 62q-.8 -5 0 -${i%2?12:9}`}
+    s=`<path d="M2 14H44V62.5${hem}Z" fill="${CLOTH}" stroke="${INK}" stroke-width=".55" stroke-linejoin="round"/>`+line(f);
+  }
+  return s+line('M1 13.2H45',INK,1.1)+`<circle cx="1" cy="13.2" r="1.1" fill="${INK}"/><circle cx="45" cy="13.2" r="1.1" fill="${INK}"/>`;
+}
+function wrap(t,max){ // name on up to three lines, as large as fits
+  const words=t.trim().split(/\s+/);
+  for(let s=5.6;;s-=.3){
+    const L=[];let l='';
+    for(const w of words){const j=l?l+' '+w:w;if(l&&tw(j,s)>max){L.push(l);l=w}else l=j}
+    L.push(l);
+    if(s<2||(L.length<=3&&L.every(x=>tw(x,s)<=max)))return{L,s};
+  }
+}
+function cell(c){
+  const two=c.k==='two';let s=curtain(c.k);
+  if(c.n){const{L,s:z}=wrap(c.n,two?20.5:38),y0=(two?52:38.5)-(L.length-1)*z*.56+z*.35;s+=L.map((t,i)=>txt(t,23,y0+i*z*1.12,z)).join('')}
+  if(c.w){const z=7.2;s+=txt(c.w,23,9.5,z)+txt('cm',24+tw(c.w,z)/2,9.5,2.8,'start',400)}
+  else s+=line('M14 10H32','#8a8a8a',.25)+txt('cm',33,10,2.8,'start',400);
+  if(c.h){const z=Math.min(7.2,12.4/tw(c.h,1));s+=txt(c.h,53.3,40,z)+txt('cm',53.3,44,2.8,'middle',400)}
+  else s+=line('M47.5 40H59','#8a8a8a',.25)+txt('cm',53.3,44,2.8,'middle',400);
+  return s;
+}
+const pos=i=>[10+i%3*65,10+Math.floor(i/3)*70];
+function sheet(p){
+  let g='';for(let x=5;x<210;x+=5)g+=`M${x} 0V297`;for(let y=5;y<297;y+=5)g+=`M0 ${y}H210`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#d5dde6" stroke-width=".18" fill="none"/>`
+    +p.cells.map((c,i)=>$('hide').checked&&!used(c)?'':`<g transform="translate(${pos(i)})">${cell(c)}</g>`).join('')+'</svg>';
+}
+
+/* ---- screen ---- */
+$('hits').innerHTML=Array.from({length:12},(_,i)=>{const[x,y]=pos(i);return`<button id="c${i}" style="left:${(x-2)/2.1}%;top:${y/2.97}%"></button>`}).join('');
+for(const[id,k,t]of[['k1','one','One piece'],['k2','two','Two sides']])$(id).innerHTML=`<svg viewBox="-1 11 48 54" aria-hidden="true">${curtain(k)}</svg><span>${t}</span>`;
+const page=()=>pages[cur],now=()=>page().cells[sel];
+function draw(){
+  cur=Math.min(cur,pages.length-1);
+  const c=now();
+  $('art').innerHTML=sheet(page());
+  for(let i=0;i<12;i++){const d=page().cells[i];$('c'+i).setAttribute('aria-pressed',i===sel);$('c'+i).setAttribute('aria-label',`Curtain ${i+1}${d.n?', '+d.n:''}${d.w?', width '+d.w:''}${d.h?', height '+d.h:''}`)}
+  for(const f of['n','w','h'])if($(f).value!==c[f])$(f).value=c[f];
+  $('k1').setAttribute('aria-pressed',c.k==='one');$('k2').setAttribute('aria-pressed',c.k==='two');
+  $('which').textContent='Curtain '+(sel+1);
+  $('pg').textContent=`Page ${cur+1} of ${pages.length}`;
+  $('prev').disabled=!cur;$('next').disabled=cur===pages.length-1;
+  $('add').disabled=$('del').disabled=!ready;$('ed').disabled=!ready;$('undo').hidden=!undo;$('save').disabled=!ready||!downloads;
+}
+const say=t=>$('msg').textContent=t;
+
+/* ---- saving: one record per page, one write at a time ---- */
+const KEY='curtain-sheet';
+function changed(p){mod[p.id]=(mod[p.id]||0)+1;clearTimeout(timer);timer=setTimeout(flush,500);say('Saving…')}
+async function flush(){
+  if(!col){try{localStorage.setItem(KEY,JSON.stringify(pages));mod={};say('Saved in this browser only')}catch{say('Not saved: this browser blocks storage')}return}
+  if(saving)return;saving=true;
+  try{
+    for(const id of Object.keys(mod)){
+      const v=mod[id],p=pages.find(x=>x.id===id);
+      if(p)await col.doc(id).set(JSON.parse(JSON.stringify({at:p.at,cells:p.cells})));else await col.doc(id).delete();
+      if(mod[id]===v)delete mod[id];
+    }
+    saving=false;
+    if(Object.keys(mod).length)flush();else say('Saved');
+  }catch(e){saving=false;say('Not saved. Retrying; keep this page open.');clearTimeout(timer);timer=setTimeout(flush,5000)}
+}
+function edit(f){const p=page();f(p.cells[sel]);changed(p);draw()}
+function pick(i){sel=i;draw();const b=$("c"+i);b.style.scrollMarginTop=(innerWidth<760?$("ed").offsetHeight+20:16)+"px";b.style.scrollMarginBottom="16px";b.scrollIntoView({block:"nearest"})}
+function onward(){
+  if(sel<11)pick(sel+1);
+  else if(cur<pages.length-1){cur++;pick(0)}
+  else{addPage()}
+}
+function addPage(){const p=newPage();pages.push(p);cur=pages.length-1;sel=0;changed(p);draw()}
+
+$('hits').onclick=e=>{const b=e.target.closest('button');if(b&&ready){pick(+b.id.slice(1));$('n').focus({preventScroll:true})}};
+$('n').oninput=()=>edit(c=>c.n=$('n').value);
+for(const f of['w','h'])$(f).oninput=()=>{const v=$(f).value.replace(/,/g,'.').replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');$(f).value=v;edit(c=>c[f]=v)};
+$('n').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('w').focus()};
+$('w').onkeydown=e=>{if(e.key==='Enter')$('h').focus()};
+$('h').onkeydown=e=>{if(e.key==='Enter'){onward();$('n').focus({preventScroll:true})}};
+$('k1').onclick=()=>edit(c=>c.k='one');$('k2').onclick=()=>edit(c=>c.k='two');
+$('go').onclick=()=>{onward();$('n').focus({preventScroll:true})};
+$('clear').onclick=()=>{const p=page(),i=sel,old={...now()};undo=()=>{const q=pages.find(x=>x.id===p.id);if(!q)return;q.cells[i]=old;cur=pages.indexOf(q);sel=i;changed(q)};edit(c=>Object.assign(c,blank()))};
+$('del').onclick=()=>{const p=page(),i=cur;pages.splice(i,1);if(!pages.length)pages=[newPage()];cur=Math.max(0,i-1);sel=0;undo=()=>{pages.push(p);pages.sort((a,b)=>a.at-b.at);cur=pages.indexOf(p);changed(p)};changed(p);draw()};
+$('undo').onclick=()=>{const u=undo;undo=null;u();draw()};
+$('add').onclick=addPage;
+$('prev').onclick=()=>{cur--;pick(0)};$('next').onclick=()=>{cur++;pick(0)};
+$('hide').onchange=draw;
+
+/* ---- A4 PDF, one sheet per page ---- */
+async function pdf(){
+  const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),cv=document.createElement('canvas');cv.width=2100;cv.height=2970;
+  for(let i=0;i<pages.length;i++){
+    const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheet(pages[i]));await im.decode();
+    cv.getContext('2d').drawImage(im,0,0,2100,2970);
+    if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+  }
+  return doc.output('blob');
+}
+$('save').onclick=async()=>{
+  $('save').disabled=true;say('Making the PDF…');
+  let b;try{b=await pdf()}catch{say('The PDF could not be made. Reload the page and try again.');draw();return}
+  try{await downloads.save({filename:'curtain-measurements.pdf',data:b});say('PDF saved')}catch{say('The PDF was not saved')}
+  draw();
+};
+
+/* ---- start ---- */
+function open(list,note){
+  const keep=pages[cur]&&pages[cur].id;
+  pages=list.length?list:(ready?pages.filter(p=>mod[p.id]):[]);if(!pages.length)pages=[newPage()];
+  const i=pages.findIndex(p=>p.id===keep);if(i>=0)cur=i;
+  if(!ready){ready=true;say(note)}draw();
+}
+function local(){let l=[];try{l=(JSON.parse(localStorage.getItem(KEY))||[]).map(p=>({id:p.id,...clean(p)}))}catch{}open(l,'Online saving is off. Curtains are kept in this browser only.')}
+function start(h){
+  h=h||{};
+  if(h.cur|0)cur=h.cur|0;if(h.sel|0)sel=h.sel|0;
+  const back=h.dirty||[];
+  draw();
+  const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('downloads').then(d=>{downloads=d;draw()});
+  let late=false;const t=setTimeout(()=>{late=true;local()},10000);
+  use('db').then(db=>{
+    if(late)return;if(!db){clearTimeout(t);local();return}
+    db.collection('pages').onSnapshot(s=>{
+      if(late||(!ready&&s.metadata&&s.metadata.fromCache))return;
+      clearTimeout(t);col=db.collection('pages');
+      const first=!ready,want=cur,list=s.docs.map(d=>({id:d.id,...clean(d.data())})).filter(p=>!mod[p.id]);
+      if(first)for(const p of back){const i=list.findIndex(x=>x.id===p.id);if(i>=0)list.splice(i,1);list.push(p)}
+      else list.push(...pages.filter(p=>mod[p.id]));
+      list.sort((a,b)=>a.at-b.at);
+      open(list,'Tap a curtain to fill it in');
+      if(first){cur=Math.min(want,pages.length-1);back.forEach(changed);draw()}
+    },()=>{if(!ready){clearTimeout(t);late=true;local()}else say('Connection lost. Reload if changes stop saving.')});
+  });
+}
+const hot=window.claude&&claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({cur,sel,dirty:pages.filter(p=>mod[p.id])}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}</script></body></html>

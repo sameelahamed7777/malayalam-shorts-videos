@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Curtain measurement sheet</title>
-<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres, with a photo if needed. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides and Wifi or Box for Nazool and Shiffon, and enter its name, width and height in centimetres, with a photo if needed. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -23,6 +23,7 @@ button:disabled{opacity:.45;cursor:default}
 #dlg{border:0;border-radius:12px;padding:20px;width:min(92vw,400px);background:#fff;color:#153640}#dlg::backdrop{background:#0e2a32b3}
 #dlg form{display:grid;gap:14px}#dlg h2{margin:0;font-size:22px;line-height:1.1}.name{display:flex;align-items:center;gap:8px}.name input{flex:1}.only{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:400;overflow-wrap:anywhere}.only input{width:22px;height:22px;flex:none;accent-color:#12505f}.acts{display:flex;gap:8px;justify-content:flex-end}
 #ed :focus-visible{outline-color:#a07c3f}
+.pick span{font-size:14px;font-weight:600}.pick div{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #a08a63;border-radius:8px;overflow:hidden}.pick button{padding:0 4px;border-radius:0;background:#fff;color:#153640}.pick button[aria-pressed=true]{background:#12505f;color:#fff}.pick button:focus-visible{outline-offset:-4px}
 .photo{display:flex;gap:8px;align-items:center}.photo img{width:44px;height:44px;object-fit:cover;border-radius:6px}.photo button{padding:0 12px}.photo #add-p{flex:1}
 #hits img{position:absolute;left:75.7%;top:72.7%;width:20.3%;height:22.7%;object-fit:cover;border:1px solid #153640}
 .pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -63,6 +64,8 @@ input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size
 <label>Curtain name<input type="text" id="n" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="Hall centre"></label>
 <label class="half">Width (cm)<input type="text" id="w" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="next"></label>
 <label class="half">Height (cm)<input type="text" id="h" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="next"></label>
+<div class="half pick" role="group" aria-labelledby="nzl"><span id="nzl">Nazool</span><div><button id="nz-wifi" type="button">Wifi</button><button id="nz-box" type="button">Box</button></div></div>
+<div class="half pick" role="group" aria-labelledby="shl"><span id="shl">Shiffon</span><div><button id="sh-wifi" type="button">Wifi</button><button id="sh-box" type="button">Box</button></div></div>
 <div class="photo" id="photo" hidden><img id="ph" alt="Photo of this curtain" hidden><button id="add-p" type="button">Add photo</button><button id="rm-p" type="button" hidden>Remove</button><input type="file" id="file" accept="image/*" hidden></div>
 </fieldset>
 <div class="left">
@@ -79,9 +82,10 @@ input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const FONT='Arial,Helvetica,sans-serif',INK='#153640',GOLD='#846433',CLOTH='#d3e4e6',FOLD='#4f8792';
 const day=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
-const blank=()=>({k:'one',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,proj:'',room:'',date:day(at),cells:Array.from({length:12},blank)}};
+const blank=()=>({k:'two',nz:'wifi',sh:'box',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,proj:'',room:'',date:day(at),cells:Array.from({length:12},blank)}};
+const STYLE={wifi:'Wifi',box:'Box'};
 const used=c=>!!(c.n||c.w||c.h||c.p);
-const clean=d=>({at:+d.at||0,proj:String(d.proj||''),room:String(d.room||''),date:/^(\d{4}-\d\d-\d\d)?$/.test(d.date)&&typeof d.date==='string'?d.date:day(+d.at||Date.now()),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
+const clean=d=>({at:+d.at||0,proj:String(d.proj||''),room:String(d.room||''),date:/^(\d{4}-\d\d-\d\d)?$/.test(d.date)&&typeof d.date==='string'?d.date:day(+d.at||Date.now()),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='one'&&(c.nz||used(c))?'one':'two',nz:c.nz==='box'?'box':'wifi',sh:c.sh==='wifi'?'wifi':'box',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
 let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,assets=null,busy=false,fname='curtain-measurements',mod={};
 
 /* ---- drawing, in millimetres; curtain occupies x 2-44, y 13-63 ---- */
@@ -116,6 +120,7 @@ function wrap(t,max){ // name on up to three lines, as large as fits
 function cell(c){
   const two=c.k==='two';let s=curtain(c.k);
   if(c.n){const{L,s:z}=wrap(c.n,two?20.5:38),y0=(two?52:38.5)-(L.length-1)*z*.56+z*.35;s+=L.map((t,i)=>txt(t,23,y0+i*z*1.12,z)).join('')}
+  s+=txt('Nazool',47.2,17,2.7,'start',400)+txt(STYLE[c.nz],47.2,21,3.8,'start')+txt('Shiffon',47.2,26,2.7,'start',400)+txt(STYLE[c.sh],47.2,30,3.8,'start');
   if(c.w){const z=7.2;s+=txt(c.w,23,9.5,z)+txt('cm',24+tw(c.w,z)/2,9.5,2.8,'start',400)}
   else s+=line('M14 10H32','#8a8a8a',.25)+txt('cm',33,10,2.8,'start',400);
   if(c.h){const z=Math.min(7.2,12.4/tw(c.h,1));s+=txt(c.h,53.3,40,z)+txt('cm',53.3,44,2.8,'middle',400)}
@@ -145,6 +150,7 @@ function draw(){
   $('art').innerHTML=sheet(page());
   for(let i=0;i<12;i++){const d=page().cells[i];pic($('c'+i).firstChild,d.p);$('c'+i).setAttribute('aria-pressed',i===sel);$('c'+i).setAttribute('aria-label',`Curtain ${i+1}${d.n?', '+d.n:''}${d.w?', width '+d.w:''}${d.h?', height '+d.h:''}${d.p?', has photo':''}`)}
   for(const f of['n','w','h'])if($(f).value!==c[f])$(f).value=c[f];
+  for(const f of['nz','sh'])for(const v in STYLE)$(f+'-'+v).setAttribute('aria-pressed',c[f]===v);
   $('k1').setAttribute('aria-pressed',c.k==='one');$('k2').setAttribute('aria-pressed',c.k==='two');
   pic($('ph'),c.p);$('photo').hidden=!assets&&!c.p;$('add-p').hidden=!assets;$('add-p').disabled=busy;$('add-p').textContent=busy?'Adding photo…':c.p?'Change':'Add photo';$('rm-p').hidden=!c.p;
   $('which').textContent='Curtain '+(sel+1);
@@ -192,6 +198,7 @@ $('n').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('w').focus()};
 $('w').onkeydown=e=>{if(e.key==='Enter')$('h').focus()};
 $('h').onkeydown=e=>{if(e.key==='Enter'){onward();$('n').focus({preventScroll:true})}};
 $('k1').onclick=()=>edit(c=>c.k='one');$('k2').onclick=()=>edit(c=>c.k='two');
+for(const f of['nz','sh'])for(const v in STYLE)$(f+'-'+v).onclick=()=>edit(c=>c[f]=v);
 $('go').onclick=()=>{onward();$('n').focus({preventScroll:true})};
 $('clear').onclick=()=>{const p=page(),i=sel,old={...now()};undo=()=>{const q=pages.find(x=>x.id===p.id);if(!q)return;q.cells[i]=old;cur=pages.indexOf(q);sel=i;changed(q)};edit(c=>Object.assign(c,blank()))};
 $('del').onclick=()=>{const p=page(),i=cur;pages.splice(i,1);if(!pages.length)pages=[newPage()];cur=Math.max(0,i-1);sel=0;undo=()=>{pages.push(p);pages.sort((a,b)=>a.at-b.at);cur=pages.indexOf(p);changed(p)};changed(p);draw()};
@@ -242,7 +249,7 @@ async function pdf(list){
   }
   for(let i=0;i<got.length;i+=4){
     const four=got.slice(i,i+4),at=j=>[10+j%2*100,10+(j>>1)*142];
-    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m,p],j)=>{const[x,y]=at(j),z=[c.w||c.h?`Width ${c.w||'–'} × height ${c.h||'–'} cm`:'',p.proj].filter(Boolean).join(', '),t=(p.room?'Room '+p.room+', ':'')+(c.n||'Curtain '+(m+1));return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(z?txt(z,x,y+11,Math.min(4,86/tw(z,1)),'start',400):'')}).join('')+'</svg>');
+    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m,p],j)=>{const[x,y]=at(j),z=[c.w||c.h?`Width ${c.w||'–'} × height ${c.h||'–'} cm`:'',`Nazool ${STYLE[c.nz]}, Shiffon ${STYLE[c.sh]}`,p.proj].filter(Boolean).join(', '),t=(p.room?'Room '+p.room+', ':'')+(c.n||'Curtain '+(m+1));return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(z?txt(z,x,y+11,Math.min(4,86/tw(z,1)),'start',400):'')}).join('')+'</svg>');
     four.forEach(([im],j)=>{const[x,y]=at(j),k=Math.min(900/im.naturalWidth,1200/im.naturalHeight);g.drawImage(im,x*10,y*10+140,im.naturalWidth*k,im.naturalHeight*k)});
     put();
   }

@@ -1,42 +1,45 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Curtain measurement sheet</title>
-<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres. Pages are saved and can be exported as an A4 PDF to print.">
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres, with a photo if needed. Pages are saved and can be exported as an A4 PDF to print.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color-scheme:light;background:#741f2c;color:#fff;font:16px/1.45 Figtree,"Segoe UI",sans-serif}
+body{margin:0;color-scheme:light;background:#123f7a;color:#fff;font:16px/1.45 Figtree,"Segoe UI",sans-serif}
 [hidden]{display:none!important}
 header,main{max-width:1160px;margin:auto;padding:16px}
 header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0}
 button,input{font:inherit}
-button{min-height:44px;border:0;border-radius:8px;padding:0 16px;font-weight:600;cursor:pointer;background:#f3e4e2;color:#4b111b}
+button{min-height:44px;border:0;border-radius:8px;padding:0 16px;font-weight:600;cursor:pointer;background:#dfeafa;color:#0d2f5e}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #ffc93c;outline-offset:2px}
-#save{background:#ffc93c;color:#2b0a10}
+:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
+.pages #save{background:#fff;color:#0d2f5e}
+#ed :focus-visible{outline-color:#1668d6}
+.photo{display:flex;gap:8px;align-items:center}.photo img{width:44px;height:44px;object-fit:cover;border-radius:6px}.photo button{padding:0 12px}.photo #add-p{flex:1}
+#hits img{position:absolute;left:75.7%;top:69.7%;width:20.3%;height:21.8%;object-fit:cover;border:1px solid #1a1a1a}
 .pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pages button{background:#8f3543;color:#fff}
+.pages button{background:#2a5a9c;color:#fff}
 #pg{min-width:88px;text-align:center}
 main{display:grid;gap:16px;padding-top:0}
-#ed{background:#fff;color:#1c1416;border-radius:12px;padding:12px;position:sticky;top:8px;z-index:2;display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:0 6px 18px #0005;border:0;margin:0;align-content:start}
+#ed{background:#fff;color:#141a24;border-radius:12px;padding:12px;position:sticky;top:8px;z-index:2;display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:0 6px 18px #0005;border:0;margin:0;align-content:start}
 #ed>*{grid-column:1/-1}#ed>.half{grid-column:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top b{font-size:18px}.top div{display:flex;gap:6px}
 label{font-size:14px;font-weight:600;display:block}
-input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5px solid #a08a8d;border-radius:8px;padding:0 10px;background:#fff;color:#1c1416}
+input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5px solid #8595ab;border-radius:8px;padding:0 10px;background:#fff;color:#141a24}
 .kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kind button{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;background:#fff;color:#1c1416;border:1.5px solid #a08a8d}
-.kind button[aria-pressed=true]{background:#741f2c;color:#fff;border-color:#741f2c}
+.kind button{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 8px;background:#fff;color:#141a24;border:1.5px solid #8595ab}
+.kind button[aria-pressed=true]{background:#123f7a;color:#fff;border-color:#123f7a}
 .kind svg{width:32px;height:36px;flex:none;background:#fff;border-radius:4px}
 #sheet{position:relative;background:#fff;box-shadow:0 8px 28px #0006;aspect-ratio:210/297;width:100%;max-width:800px;margin:auto}
 #art svg{display:block;width:100%;height:auto}
 #hits button{position:absolute;background:none;padding:0;min-height:0;border-radius:4px;width:30.5%;height:23.2%}
-#hits button[aria-pressed=true]{box-shadow:0 0 0 3px #e0a100}
+#hits button[aria-pressed=true]{box-shadow:0 0 0 3px #1668d6}
 .tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:800px;width:100%;margin:auto}
 .tools label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px;font-weight:400}
-.tools input{width:22px;height:22px;accent-color:#ffc93c}
+.tools input{width:22px;height:22px;accent-color:#9fd0ff}
 #msg{margin:0;flex:1 1 200px}
 @media(max-width:759px){#ed{gap:8px}#ed .kind button{min-height:44px}.kind svg{height:32px}}
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}#ed{grid-column:2;grid-row:1;top:16px;padding:16px;gap:14px}.left{grid-column:1;grid-row:1}
@@ -44,7 +47,7 @@ input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5p
 .left{display:grid;gap:12px}
 </style></head><body>
 <header><h1>Curtain measurements</h1>
-<div class="pages"><button id="prev" aria-label="Previous page">‹</button><span id="pg">Page 1 of 1</span><button id="next" aria-label="Next page">›</button><button id="add">Add page</button><button id="save" style="background:#ffc93c;color:#2b0a10" disabled>Save PDF</button></div></header>
+<div class="pages"><button id="prev" aria-label="Previous page">‹</button><span id="pg">Page 1 of 1</span><button id="next" aria-label="Next page">›</button><button id="add">Add page</button><button id="save" disabled>Save PDF</button></div></header>
 <main>
 <fieldset id="ed" disabled>
 <div class="top"><b id="which">Curtain 1</b><div><button id="clear" type="button">Clear</button><button id="go" type="button">Next</button></div></div>
@@ -52,6 +55,7 @@ input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5p
 <label>Curtain name<input type="text" id="n" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="Hall centre"></label>
 <label class="half">Width (cm)<input type="text" id="w" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="next"></label>
 <label class="half">Height (cm)<input type="text" id="h" inputmode="decimal" maxlength="6" autocomplete="off" enterkeyhint="next"></label>
+<div class="photo" id="photo" hidden><img id="ph" alt="Photo of this curtain" hidden><button id="add-p" type="button">Add photo</button><button id="rm-p" type="button" hidden>Remove</button><input type="file" id="file" accept="image/*" hidden></div>
 </fieldset>
 <div class="left">
 <div id="sheet"><div id="art"></div><div id="hits"></div></div>
@@ -60,11 +64,11 @@ input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5p
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const FONT='Arial,Helvetica,sans-serif',INK='#1a1a1a',CLOTH='#f9e4e1',FOLD='#b9787c';
-const blank=()=>({k:'one',n:'',w:'',h:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,cells:Array.from({length:12},blank)}};
-const used=c=>!!(c.n||c.w||c.h);
-const clean=d=>({at:+d.at||0,cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||'')}})});
-let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,mod={};
+const FONT='Arial,Helvetica,sans-serif',INK='#1a1a1a',CLOTH='#d6e6fa',FOLD='#5a86bd';
+const blank=()=>({k:'one',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,cells:Array.from({length:12},blank)}};
+const used=c=>!!(c.n||c.w||c.h||c.p);
+const clean=d=>({at:+d.at||0,cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
+let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,assets=null,busy=false,mod={};
 
 /* ---- drawing, in millimetres; curtain occupies x 2-44, y 13-63 ---- */
 const meas=document.createElement('canvas').getContext('2d');
@@ -111,16 +115,19 @@ function sheet(p){
 }
 
 /* ---- screen ---- */
-$('hits').innerHTML=Array.from({length:12},(_,i)=>{const[x,y]=pos(i);return`<button id="c${i}" style="left:${(x-2)/2.1}%;top:${y/2.97}%"></button>`}).join('');
+$('hits').innerHTML=Array.from({length:12},(_,i)=>{const[x,y]=pos(i);return`<button id="c${i}" style="left:${(x-2)/2.1}%;top:${y/2.97}%"><img alt="" hidden></button>`}).join('');
 for(const[id,k,t]of[['k1','one','One piece'],['k2','two','Two sides']])$(id).innerHTML=`<svg viewBox="-1 11 48 54" aria-hidden="true">${curtain(k)}</svg><span>${t}</span>`;
+const blob=id=>'/_blob/'+id;
+function pic(el,id){el.hidden=!id;if(el.dataset.id!==id){el.dataset.id=id;if(id)el.src=blob(id);else el.removeAttribute('src')}}
 const page=()=>pages[cur],now=()=>page().cells[sel];
 function draw(){
   cur=Math.min(cur,pages.length-1);
   const c=now();
   $('art').innerHTML=sheet(page());
-  for(let i=0;i<12;i++){const d=page().cells[i];$('c'+i).setAttribute('aria-pressed',i===sel);$('c'+i).setAttribute('aria-label',`Curtain ${i+1}${d.n?', '+d.n:''}${d.w?', width '+d.w:''}${d.h?', height '+d.h:''}`)}
+  for(let i=0;i<12;i++){const d=page().cells[i];pic($('c'+i).firstChild,d.p);$('c'+i).setAttribute('aria-pressed',i===sel);$('c'+i).setAttribute('aria-label',`Curtain ${i+1}${d.n?', '+d.n:''}${d.w?', width '+d.w:''}${d.h?', height '+d.h:''}${d.p?', has photo':''}`)}
   for(const f of['n','w','h'])if($(f).value!==c[f])$(f).value=c[f];
   $('k1').setAttribute('aria-pressed',c.k==='one');$('k2').setAttribute('aria-pressed',c.k==='two');
+  pic($('ph'),c.p);$('photo').hidden=!assets&&!c.p;$('add-p').hidden=!assets;$('add-p').disabled=busy;$('add-p').textContent=busy?'Adding photo…':c.p?'Change':'Add photo';$('rm-p').hidden=!c.p;
   $('which').textContent='Curtain '+(sel+1);
   $('pg').textContent=`Page ${cur+1} of ${pages.length}`;
   $('prev').disabled=!cur;$('next').disabled=cur===pages.length-1;
@@ -168,20 +175,57 @@ $('add').onclick=addPage;
 $('prev').onclick=()=>{cur--;pick(0)};$('next').onclick=()=>{cur++;pick(0)};
 $('hide').onchange=draw;
 
-/* ---- A4 PDF, one sheet per page ---- */
+/* ---- photos: shrunk, uploaded, and the id kept with the curtain ---- */
+async function load(b){const u=URL.createObjectURL(b);try{const im=new Image();im.src=u;await im.decode();return im}finally{setTimeout(()=>URL.revokeObjectURL(u),60000)}}
+async function shrink(f){
+  const im=await load(f),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return new Promise((y,n)=>c.toBlob(b=>b?y(b):n(new Error('empty')),'image/jpeg',.85));
+}
+$('add-p').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0],id=page().id,i=sel;$('file').value='';if(!f||busy)return;
+  busy=true;draw();say('Adding photo…');let b;
+  try{b=await shrink(f)}catch{busy=false;draw();say('That file could not be opened as a photo. Try a JPG or PNG.');return}
+  try{
+    const a=await assets.upload(b),q=pages.find(x=>x.id===id);busy=false;
+    if(q){q.cells[i].p=a.id;changed(q)}draw();
+  }catch(e){busy=false;draw();say(e&&e.code==='quota_or_state'?'Photo not added: the storage is full.':'Photo not added. Check the connection and try again.')}
+};
+$('rm-p').onclick=()=>{const id=page().id,i=sel,old=now().p;undo=()=>{const q=pages.find(x=>x.id===id);if(!q)return;q.cells[i].p=old;cur=pages.indexOf(q);sel=i;changed(q)};edit(c=>c.p='')};
+
+/* ---- A4 PDF: the sheets, then the photos larger, four to a page ---- */
 async function pdf(){
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),cv=document.createElement('canvas');cv.width=2100;cv.height=2970;
-  for(let i=0;i<pages.length;i++){
-    const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sheet(pages[i]));await im.decode();
-    cv.getContext('2d').drawImage(im,0,0,2100,2970);
-    if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+  const g=cv.getContext('2d'),got=[];let n=0,missing=0;
+  const paint=async svg=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();g.drawImage(im,0,0,2100,2970)};
+  const put=()=>{if(n++)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)};
+  for(const p of pages){
+    await paint(sheet(p));
+    for(let i=0;i<12;i++){
+      const c=p.cells[i];if(!c.p)continue;
+      try{
+        const a=await fetch(blob(c.p));if(!a.ok)throw 0;
+        const im=await load(await a.blob()),[x,y]=pos(i),W=130,H=150,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=W/k,h=H/k,X=(x+46.5)*10,Y=(y+48)*10;
+        g.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,X,Y,W,H);g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(X,Y,W,H);
+        got.push([im,c,i]);
+      }catch{missing++}
+    }
+    put();
   }
-  return doc.output('blob');
+  for(let i=0;i<got.length;i+=4){
+    const four=got.slice(i,i+4),at=j=>[10+j%2*100,10+(j>>1)*142];
+    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m],j)=>{const[x,y]=at(j),t=c.n||'Curtain '+(m+1);return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(c.w||c.h?txt(`Width ${c.w||'–'} × height ${c.h||'–'} cm`,x,y+11,4,'start',400):'')}).join('')+'</svg>');
+    four.forEach(([im],j)=>{const[x,y]=at(j),k=Math.min(900/im.naturalWidth,1200/im.naturalHeight);g.drawImage(im,x*10,y*10+140,im.naturalWidth*k,im.naturalHeight*k)});
+    put();
+  }
+  return{b:doc.output('blob'),missing};
 }
 $('save').onclick=async()=>{
   $('save').disabled=true;say('Making the PDF…');
-  let b;try{b=await pdf()}catch{say('The PDF could not be made. Reload the page and try again.');draw();return}
-  try{await downloads.save({filename:'curtain-measurements.pdf',data:b});say('PDF saved')}catch{say('The PDF was not saved')}
+  let b,missing;try{({b,missing}=await pdf())}catch{say('The PDF could not be made. Reload the page and try again.');draw();return}
+  try{await downloads.save({filename:'curtain-measurements.pdf',data:b});say(missing?`PDF saved, but ${missing} photo${missing>1?'s':''} could not be loaded`:'PDF saved')}catch{say('The PDF was not saved')}
   draw();
 };
 
@@ -200,6 +244,7 @@ function start(h){
   draw();
   const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
   use('downloads').then(d=>{downloads=d;draw()});
+  use('assets').then(a=>{assets=a;draw()});
   let late=false;const t=setTimeout(()=>{late=true;local()},10000);
   use('db').then(db=>{
     if(late)return;if(!db){clearTimeout(t);local();return}

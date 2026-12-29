@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Curtain measurement sheet</title>
-<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides and Wifi or Box for Nazool and Shiffon, and enter its name, width and height in centimetres; stitching heights are worked out. Photos can be added. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides and Wifi or Box for Nazool and Shiffon, and enter its name, width and height in centimetres; stitching heights and fabric metres are worked out. Photos can be added. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
@@ -26,7 +26,7 @@ button:disabled{opacity:.45;cursor:default}
 #ed :focus-visible{outline-color:#a07c3f}
 .pick p{margin:0;display:flex;justify-content:space-between;gap:6px;font-size:14px}.pick span{font-size:14px;font-weight:600}.pick div{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #a08a63;border-radius:8px;overflow:hidden}.pick button{padding:0 4px;border-radius:0;background:#fff;color:#153640}.pick button[aria-pressed=true]{background:#12505f;color:#fff}.pick button:focus-visible{outline-offset:-4px}
 .photo{display:flex;gap:8px;align-items:center}.photo img{width:44px;height:44px;object-fit:cover;border-radius:6px}.photo button{padding:0 12px}.photo #add-p{flex:1}
-#hits img{position:absolute;left:75.7%;top:72.7%;width:20.3%;height:22.7%;object-fit:cover;border:1px solid #153640}
+#hits img{position:absolute;left:73.8%;top:80.3%;width:19.8%;height:15.9%;object-fit:cover;border:1px solid #153640}
 .pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pages button{background:#d3c9b5;color:#153640}
 #pg{min-width:88px;text-align:center}
@@ -44,7 +44,7 @@ input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size
 .kind svg{width:32px;height:36px;flex:none;background:#fff;border-radius:4px}
 #sheet{position:relative;background:#fff;box-shadow:0 8px 28px #15364040;aspect-ratio:210/297;width:100%;max-width:800px;margin:auto}
 #art svg{display:block;width:100%;height:auto}
-#hits button{position:absolute;background:none;padding:0;min-height:0;border-radius:4px;width:30.5%;height:22.2%}
+#hits button{position:absolute;background:none;padding:0;min-height:0;border-radius:4px;width:31.3%;height:22.2%}
 #hits button[aria-pressed=true]{box-shadow:0 0 0 3px #a07c3f}
 .tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:800px;width:100%;margin:auto}
 .tools button{background:#d3c9b5}
@@ -81,11 +81,13 @@ input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const FONT='Arial,Helvetica,sans-serif',INK='#153640',GOLD='#846433',CLOTH='#d3e4e6',FOLD='#4f8792';
+const FONT='Arial,Helvetica,sans-serif',INK='#153640',GOLD='#846433',RED='#c8201a',CLOTH='#d3e4e6',FOLD='#4f8792';
 const day=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
 const blank=()=>({k:'two',nz:'wifi',sh:'box',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,proj:'',room:'',date:day(at),cells:Array.from({length:12},blank)}};
 const STYLE={wifi:'Wifi',box:'Box'},LESS={wifi:3.5,box:5}; // cm taken off the height for stitching
 const stitch=(h,style)=>{const v=Math.round((parseFloat(h)-LESS[style])*100)/100;return v>0?String(v):''};
+const FULL={wifi:3.5,box:3}; // fabric needed, as a multiple of the width
+const fabric=(w,style)=>{const v=Math.round(parseFloat(w)*FULL[style]+1e-6)/100;return v>0?String(v):''}; // cm in, metres out
 const used=c=>!!(c.n||c.w||c.h||c.p);
 const clean=d=>({at:+d.at||0,proj:String(d.proj||''),room:String(d.room||''),date:/^(\d{4}-\d\d-\d\d)?$/.test(d.date)&&typeof d.date==='string'?d.date:day(+d.at||Date.now()),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='one'&&(c.nz||used(c))?'one':'two',nz:c.nz==='box'?'box':'wifi',sh:c.sh==='wifi'?'wifi':'box',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
 let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,assets=null,busy=false,fname='curtain-measurements',mod={};
@@ -129,8 +131,12 @@ function cell(c){
     const z=Math.min(size,12/tw(t,1));return txt(t,47,y,z,'start')+txt('cm',47.7+tw(t,z),y,2.5,'start',400);
   };
   s+=val(c.h,19,7.2);
-  for(const[t,f,y]of[['Nazool','nz',25],['Shiffon','sh',37.2]])
-    s+=txt(t+' '+STYLE[c[f]],47,y,2.9,'start')+txt('Stitching height',47,y+3,2,'start',400)+val(stitch(c.h,c[f]),y+7.8,5);
+  for(const[t,f,y]of[['Nazool','nz',24.3],['Shiffon','sh',35.1]])
+    s+=txt(t+' '+STYLE[c[f]],47,y,2.9,'start')+txt('Stitching height',47,y+2.5,2,'start',400)+val(stitch(c.h,c[f]),y+6.6,4.6);
+  for(const[t,f,y]of[['N','nz',47],['S','sh',51.6]]){
+    const v=fabric(c.w,c[f]),l=`${t} = ${v} m`;
+    s+=`<g fill="${RED}">`+(v?txt(l,47,y,Math.min(4.3,16/tw(l,1)),'start'):txt(t+' =',47,y,3.6,'start')+line(`M53 ${y+.4}H59.5`,RED,.25)+txt('m',60.2,y,2.5,'start',400)).replaceAll(`fill="${INK}"`,'')+'</g>';
+  }
   return s;
 }
 const pos=i=>[10+i%3*65,25+Math.floor(i/3)*66.5];
@@ -149,7 +155,7 @@ $('hits').innerHTML=Array.from({length:12},(_,i)=>{const[x,y]=pos(i);return`<but
 for(const[id,k,t]of[['k1','one','One piece'],['k2','two','Two sides']])$(id).innerHTML=`<svg viewBox="-1 11 48 54" aria-hidden="true">${curtain(k)}</svg><span>${t}</span>`;
 /* Outside Claude (the public website) everything stays on this device: pages in
    localStorage, photos in IndexedDB, and the PDF is an ordinary download. */
-const WEB=!window.claude,urls={};
+const WEB=!window.claude&&!/claude|anthropic/.test(location.hostname),urls={};
 const blob=id=>WEB?urls[id]||'':'/_blob/'+id;
 const store=new Promise((y,n)=>{if(!WEB)return;const q=indexedDB.open('curtain-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});
 store.catch(()=>{});
@@ -262,7 +268,7 @@ async function pdf(list){
       const c=p.cells[i];if(!c.p)continue;
       try{
         const a=await fetch(blob(c.p));if(!a.ok)throw 0;
-        const im=await load(await a.blob()),[x,y]=pos(i),W=130,H=150,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=W/k,h=H/k,X=(x+46.5)*10,Y=(y+48)*10;
+        const im=await load(await a.blob()),[x,y]=pos(i),W=130,H=105,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=W/k,h=H/k,X=(x+46.5)*10,Y=(y+53)*10;
         g.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,X,Y,W,H);g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(X,Y,W,H);
         got.push([im,c,i,p]);
       }catch{missing++}
@@ -271,7 +277,7 @@ async function pdf(list){
   }
   for(let i=0;i<got.length;i+=4){
     const four=got.slice(i,i+4),at=j=>[10+j%2*100,10+(j>>1)*142];
-    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m,p],j)=>{const[x,y]=at(j),z=[c.w||c.h?`Width ${c.w||'–'} × height ${c.h||'–'} cm`:'',p.proj].filter(Boolean).join(', '),t=(p.room?'Room '+p.room+', ':'')+(c.n||'Curtain '+(m+1));return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(z?txt(z,x,y+11,Math.min(4,86/tw(z,1)),'start',400):'')+txt([['Nazool','nz'],['Shiffon','sh']].map(([n,f])=>{const v=stitch(c.h,c[f]);return n+' '+STYLE[c[f]]+(v?' stitching '+v+' cm':'')}).join(', '),x,y+15.5,3.1,'start',400)}).join('')+'</svg>');
+    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m,p],j)=>{const[x,y]=at(j),z=[c.w||c.h?`Width ${c.w||'–'} × height ${c.h||'–'} cm`:'',c.w?`N = ${fabric(c.w,c.nz)} m, S = ${fabric(c.w,c.sh)} m`:'',p.proj].filter(Boolean).join(', '),t=(p.room?'Room '+p.room+', ':'')+(c.n||'Curtain '+(m+1));return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(z?txt(z,x,y+11,Math.min(4,86/tw(z,1)),'start',400):'')+txt([['Nazool','nz'],['Shiffon','sh']].map(([n,f])=>{const v=stitch(c.h,c[f]);return n+' '+STYLE[c[f]]+(v?' stitching '+v+' cm':'')}).join(', '),x,y+15.5,3.1,'start',400)}).join('')+'</svg>');
     four.forEach(([im],j)=>{const[x,y]=at(j),k=Math.min(900/im.naturalWidth,1200/im.naturalHeight);g.drawImage(im,x*10,y*10+180,im.naturalWidth*k,im.naturalHeight*k)});
     put();
   }

@@ -3,6 +3,7 @@
 <title>Curtain measurement sheet</title>
 <meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides and Wifi or Box for Nazool and Shiffon, and enter its name, width and height in centimetres; stitching heights are worked out. Photos can be added. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -146,7 +147,23 @@ function sheet(p){
 /* ---- screen ---- */
 $('hits').innerHTML=Array.from({length:12},(_,i)=>{const[x,y]=pos(i);return`<button id="c${i}" style="left:${(x-2)/2.1}%;top:${y/2.97}%"><img alt="" hidden></button>`}).join('');
 for(const[id,k,t]of[['k1','one','One piece'],['k2','two','Two sides']])$(id).innerHTML=`<svg viewBox="-1 11 48 54" aria-hidden="true">${curtain(k)}</svg><span>${t}</span>`;
-const blob=id=>'/_blob/'+id;
+/* Outside Claude (the public website) everything stays on this device: pages in
+   localStorage, photos in IndexedDB, and the PDF is an ordinary download. */
+const WEB=!window.claude,urls={};
+const blob=id=>WEB?urls[id]||'':'/_blob/'+id;
+const store=new Promise((y,n)=>{if(!WEB)return;const q=indexedDB.open('curtain-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});
+store.catch(()=>{});
+const webAssets={async upload(b){
+  const db=await store,id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  const data=await b.arrayBuffer();
+  await new Promise((y,n)=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put(data,id);t.oncomplete=y;t.onerror=t.onabort=()=>n(t.error&&t.error.name==='QuotaExceededError'?{code:'quota_or_state'}:t.error)});
+  urls[id]=URL.createObjectURL(b);return{id};
+}};
+async function webPhotos(){
+  const db=await store;
+  await new Promise((y,n)=>{const q=db.transaction('photos').objectStore('photos').openCursor();q.onerror=()=>n(q.error);q.onsuccess=()=>{const c=q.result;if(!c)return y();urls[c.key]=URL.createObjectURL(new Blob([c.value],{type:'image/jpeg'}));c.continue()}});
+}
+const webDownloads={async save({filename,data}){const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 function pic(el,id){el.hidden=!id;if(el.dataset.id!==id){el.dataset.id=id;if(id)el.src=blob(id);else el.removeAttribute('src')}}
 const page=()=>pages[cur],now=()=>page().cells[sel];
 function draw(){
@@ -170,7 +187,7 @@ const say=t=>$('msg').textContent=t;
 const KEY='curtain-sheet';
 function changed(p){mod[p.id]=(mod[p.id]||0)+1;clearTimeout(timer);timer=setTimeout(flush,500);say('Saving…')}
 async function flush(){
-  if(!col){try{localStorage.setItem(KEY,JSON.stringify(pages));mod={};say('Saved in this browser only')}catch{say('Not saved: this browser blocks storage')}return}
+  if(!col){try{localStorage.setItem(KEY,JSON.stringify(pages));mod={};say(WEB?'Saved on this device':'Saved in this browser only')}catch{say('Not saved: this browser blocks storage')}return}
   if(saving)return;saving=true;
   try{
     for(const id of Object.keys(mod)){
@@ -283,7 +300,7 @@ function open(list,note){
   const i=pages.findIndex(p=>p.id===keep);if(i>=0)cur=i;
   if(!ready){ready=true;say(note)}draw();
 }
-function local(){let l=[];try{l=(JSON.parse(localStorage.getItem(KEY))||[]).map(p=>({id:p.id,...clean(p)}))}catch{}open(l,'Online saving is off. Curtains are kept in this browser only.')}
+function local(){let l=[];try{l=(JSON.parse(localStorage.getItem(KEY))||[]).map(p=>({id:p.id,...clean(p)}))}catch{}open(l,WEB?'Tap a curtain to fill it in. Your work stays on this device.':'Online saving is off. Curtains are kept in this browser only.')}
 function start(h){
   h=h||{};
   if(h.cur|0)cur=h.cur|0;if(h.sel|0)sel=h.sel|0;
@@ -291,6 +308,13 @@ function start(h){
   const back=h.dirty||[];
   draw();
   const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+  if(WEB){
+    downloads=webDownloads;
+    webPhotos().then(()=>{assets=webAssets},()=>{}).then(local);
+    addEventListener('pagehide',()=>{if(Object.keys(mod).length)flush()});
+    addEventListener('storage',e=>{if(e.key===KEY&&!Object.keys(mod).length)webPhotos().catch(()=>{}).then(local)}); // another tab saved
+    return;
+  }
   use('downloads').then(d=>{downloads=d;draw()});
   use('assets').then(a=>{assets=a;draw()});
   let late=false;const t=setTimeout(()=>{late=true;local()},10000);

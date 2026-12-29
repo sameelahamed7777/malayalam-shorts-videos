@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Curtain measurement sheet</title>
-<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres, with a photo if needed. Each page has a room number at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides, and enter its name, width and height in centimetres, with a photo if needed. Each page has a project name and room number at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -18,10 +18,10 @@ button:disabled{opacity:.45;cursor:default}
 .pages #save,#dlg #ok{background:#12505f;color:#fff}
 #logo{display:block;width:min(100%,300px);mix-blend-mode:multiply}
 #sheet>img{position:absolute;left:4.76%;top:1.35%;width:28.95%;mix-blend-mode:multiply;pointer-events:none}
-.room{display:flex;align-items:center;gap:12px;max-width:800px;width:100%;margin:auto;font-size:16px;white-space:nowrap}.room input{flex:1}
+.room{display:flex;align-items:center;gap:12px;max-width:800px;width:100%;margin:auto;font-size:16px;white-space:nowrap}.room span{width:108px;flex:none}.room input{flex:1}
 .brand{display:grid;gap:6px}
 #dlg{border:0;border-radius:12px;padding:20px;width:min(92vw,400px);background:#fff;color:#153640}#dlg::backdrop{background:#0e2a32b3}
-#dlg form{display:grid;gap:14px}#dlg h2{margin:0;font-size:22px;line-height:1.1}.name{display:flex;align-items:center;gap:8px}.name input{flex:1}.acts{display:flex;gap:8px;justify-content:flex-end}
+#dlg form{display:grid;gap:14px}#dlg h2{margin:0;font-size:22px;line-height:1.1}.name{display:flex;align-items:center;gap:8px}.name input{flex:1}.only{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:400;overflow-wrap:anywhere}.only input{width:22px;height:22px;flex:none;accent-color:#12505f}.acts{display:flex;gap:8px;justify-content:flex-end}
 #ed :focus-visible{outline-color:#a07c3f}
 .photo{display:flex;gap:8px;align-items:center}.photo img{width:44px;height:44px;object-fit:cover;border-radius:6px}.photo button{padding:0 12px}.photo #add-p{flex:1}
 #hits img{position:absolute;left:75.7%;top:72.7%;width:20.3%;height:22.7%;object-fit:cover;border:1px solid #153640}
@@ -65,19 +65,20 @@ input[type=text]{display:block;width:100%;height:44px;font-size:17px;border:1.5p
 <div class="photo" id="photo" hidden><img id="ph" alt="Photo of this curtain" hidden><button id="add-p" type="button">Add photo</button><button id="rm-p" type="button" hidden>Remove</button><input type="file" id="file" accept="image/*" hidden></div>
 </fieldset>
 <div class="left">
-<label class="room" for="room">Room number<input type="text" id="room" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="For this page" disabled></label>
+<label class="room" for="proj"><span>Project name</span><input type="text" id="proj" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="Customer or site" disabled></label>
+<label class="room" for="room"><span>Room number</span><input type="text" id="room" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="For this page" disabled></label>
 <div id="sheet"><div id="art"></div><img id="logo2" alt=""><div id="hits"></div></div>
 <div class="tools"><p id="msg" role="status">Opening your saved curtains…</p><button id="undo" hidden>Undo</button><label><input type="checkbox" id="hide"> Leave out unused curtains</label><button id="del">Delete page</button></div>
 </div></main>
-<dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh">Save as PDF</h2><label for="fn">File name</label><div class="name"><input type="text" id="fn" maxlength="80" autocomplete="off" enterkeyhint="done"><span>.pdf</span></div><div class="acts"><button id="no" type="button">Cancel</button><button id="ok">Save</button></div></form></dialog>
+<dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh">Save as PDF</h2><label for="fn">File name</label><div class="name"><input type="text" id="fn" maxlength="80" autocomplete="off" enterkeyhint="done"><span>.pdf</span></div><label class="only" id="oq" for="only"><input type="checkbox" id="only"><span id="ot"></span></label><div class="acts"><button id="no" type="button">Cancel</button><button id="ok">Save</button></div></form></dialog>
 <script src="logo.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const FONT='Arial,Helvetica,sans-serif',INK='#153640',GOLD='#846433',CLOTH='#d3e4e6',FOLD='#4f8792';
-const blank=()=>({k:'one',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,room:'',cells:Array.from({length:12},blank)}};
+const blank=()=>({k:'one',n:'',w:'',h:'',p:''}),newPage=()=>{const at=Date.now();return{id:'p'+at.toString(36),at,proj:'',room:'',cells:Array.from({length:12},blank)}};
 const used=c=>!!(c.n||c.w||c.h||c.p);
-const clean=d=>({at:+d.at||0,room:String(d.room||''),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
+const clean=d=>({at:+d.at||0,proj:String(d.proj||''),room:String(d.room||''),cells:Array.from({length:12},(_,i)=>{const c=(d.cells||[])[i]||{};return{k:c.k==='two'?'two':'one',n:String(c.n||''),w:String(c.w||''),h:String(c.h||''),p:/^[\w-]{8,64}$/.test(c.p)?c.p:''}})});
 let pages=[newPage()],cur=0,sel=0,ready=false,col=null,undo=null,timer=0,saving=false,downloads=null,assets=null,busy=false,fname='curtain-measurements',mod={};
 
 /* ---- drawing, in millimetres; curtain occupies x 2-44, y 13-63 ---- */
@@ -119,13 +120,13 @@ function cell(c){
   return s;
 }
 const pos=i=>[10+i%3*65,25+Math.floor(i/3)*66.5];
-function roomNo(t){ // top right of the page: the number, or a line to write on
-  if(!t)return txt('Room no.',163,19,4,'end',400)+line('M166 19.5H200','#8a8a8a',.25);
-  const z=Math.min(9,85/tw(t,1));return txt(t,200,19.5,z,'end')+txt('Room no.',197-tw(t,z),19.5,4,'end',400);
+function top(label,t,y,size){ // top right of the page: the value, or a line to write on
+  if(!t)return txt(label,147,y,4,'end',400)+line(`M150 ${y+.5}H200`,'#8a8a8a',.25);
+  const z=Math.min(size,85/tw(t,1));return txt(t,200,y,z,'end')+txt(label,197-tw(t,z),y,4,'end',400);
 }
 function sheet(p){
   let g='';for(let x=5;x<210;x+=5)g+=`M${x} 0V297`;for(let y=5;y<297;y+=5)g+=`M0 ${y}H210`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#e2dacb" stroke-width=".18" fill="none"/>`+roomNo(p.room)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#e2dacb" stroke-width=".18" fill="none"/>`+top('Project',p.proj,10,6)+top('Room no.',p.room,20,8)
     +p.cells.map((c,i)=>$('hide').checked&&!used(c)?'':`<g transform="translate(${pos(i)})">${cell(c)}</g>`).join('')+'</svg>';
 }
 
@@ -144,7 +145,7 @@ function draw(){
   $('k1').setAttribute('aria-pressed',c.k==='one');$('k2').setAttribute('aria-pressed',c.k==='two');
   pic($('ph'),c.p);$('photo').hidden=!assets&&!c.p;$('add-p').hidden=!assets;$('add-p').disabled=busy;$('add-p').textContent=busy?'Adding photo…':c.p?'Change':'Add photo';$('rm-p').hidden=!c.p;
   $('which').textContent='Curtain '+(sel+1);
-  if($('room').value!==page().room)$('room').value=page().room;$('room').disabled=!ready;
+  for(const f of['proj','room']){if($(f).value!==page()[f])$(f).value=page()[f];$(f).disabled=!ready}
   $('pg').textContent=`Page ${cur+1} of ${pages.length}`;
   $('prev').disabled=!cur;$('next').disabled=cur===pages.length-1;
   $('add').disabled=$('del').disabled=!ready;$('ed').disabled=!ready;$('undo').hidden=!undo;$('save').disabled=!ready||!downloads;
@@ -160,7 +161,7 @@ async function flush(){
   try{
     for(const id of Object.keys(mod)){
       const v=mod[id],p=pages.find(x=>x.id===id);
-      if(p)await col.doc(id).set(JSON.parse(JSON.stringify({at:p.at,room:p.room,cells:p.cells})));else await col.doc(id).delete();
+      if(p)await col.doc(id).set(JSON.parse(JSON.stringify({at:p.at,proj:p.proj,room:p.room,cells:p.cells})));else await col.doc(id).delete();
       if(mod[id]===v)delete mod[id];
     }
     saving=false;
@@ -174,12 +175,13 @@ function onward(){
   else if(cur<pages.length-1){cur++;pick(0)}
   else{addPage()}
 }
-function addPage(){const p=newPage();pages.push(p);cur=pages.length-1;sel=0;changed(p);draw()}
+function addPage(){const p=newPage();p.proj=page().proj;pages.push(p);cur=pages.length-1;sel=0;changed(p);draw()}
 
 $('hits').onclick=e=>{const b=e.target.closest('button');if(b&&ready){pick(+b.id.slice(1));$('n').focus({preventScroll:true})}};
 $('n').oninput=()=>edit(c=>c.n=$('n').value);
 for(const f of['w','h'])$(f).oninput=()=>{const v=$(f).value.replace(/,/g,'.').replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');$(f).value=v;edit(c=>c[f]=v)};
-$('room').oninput=()=>{const p=page();p.room=$('room').value;changed(p);draw()};
+for(const f of['proj','room'])$(f).oninput=()=>{const p=page();p[f]=$(f).value;changed(p);draw()};
+$('proj').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('room').focus()};
 $('room').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('room').blur()};
 $('n').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('w').focus()};
 $('w').onkeydown=e=>{if(e.key==='Enter')$('h').focus()};
@@ -214,12 +216,12 @@ $('file').onchange=async()=>{
 $('rm-p').onclick=()=>{const id=page().id,i=sel,old=now().p;undo=()=>{const q=pages.find(x=>x.id===id);if(!q)return;q.cells[i].p=old;cur=pages.indexOf(q);sel=i;changed(q)};edit(c=>c.p='')};
 
 /* ---- A4 PDF: the sheets, then the photos larger, four to a page ---- */
-async function pdf(){
+async function pdf(list){
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),cv=document.createElement('canvas');cv.width=2100;cv.height=2970;
   const g=cv.getContext('2d'),got=[];let n=0,missing=0;
   const paint=async svg=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();g.drawImage(im,0,0,2100,2970)};
   const put=()=>{if(n++)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)};
-  for(const p of pages){
+  for(const p of list){
     await paint(sheet(p));
     g.globalCompositeOperation='multiply';g.drawImage($('logo'),100,40,608,190);g.globalCompositeOperation='source-over';
     for(let i=0;i<12;i++){
@@ -228,26 +230,31 @@ async function pdf(){
         const a=await fetch(blob(c.p));if(!a.ok)throw 0;
         const im=await load(await a.blob()),[x,y]=pos(i),W=130,H=150,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=W/k,h=H/k,X=(x+46.5)*10,Y=(y+48)*10;
         g.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,X,Y,W,H);g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(X,Y,W,H);
-        got.push([im,c,i,p.room]);
+        got.push([im,c,i,p]);
       }catch{missing++}
     }
     put();
   }
   for(let i=0;i<got.length;i+=4){
     const four=got.slice(i,i+4),at=j=>[10+j%2*100,10+(j>>1)*142];
-    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m,room],j)=>{const[x,y]=at(j),t=(room?'Room '+room+', ':'')+(c.n||'Curtain '+(m+1));return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(c.w||c.h?txt(`Width ${c.w||'–'} × height ${c.h||'–'} cm`,x,y+11,4,'start',400):'')}).join('')+'</svg>');
+    await paint('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="'+FONT+'"><rect width="210" height="297" fill="#fff"/>'+four.map(([,c,m,p],j)=>{const[x,y]=at(j),z=[c.w||c.h?`Width ${c.w||'–'} × height ${c.h||'–'} cm`:'',p.proj].filter(Boolean).join(', '),t=(p.room?'Room '+p.room+', ':'')+(c.n||'Curtain '+(m+1));return txt(t,x,y+5,Math.min(5.5,90/tw(t,1)),'start')+(z?txt(z,x,y+11,Math.min(4,86/tw(z,1)),'start',400):'')}).join('')+'</svg>');
     four.forEach(([im],j)=>{const[x,y]=at(j),k=Math.min(900/im.naturalWidth,1200/im.naturalHeight);g.drawImage(im,x*10,y*10+140,im.naturalWidth*k,im.naturalHeight*k)});
     put();
   }
   return{b:doc.output('blob'),missing};
 }
-$('save').onclick=()=>{$('fn').value=fname;$('dlg').showModal();$('fn').select()};
+const mine=()=>pages.filter(p=>p.proj.trim()===page().proj.trim());
+$('save').onclick=()=>{
+  const m=mine().length,mix=m<pages.length;$('fn').value=page().proj.trim()||fname;$('oq').hidden=!mix;$('only').checked=mix;
+  $('ot').textContent=`Only ${page().proj.trim()||'pages with no project name'} (${m} of ${pages.length} pages)`;
+  $('dlg').showModal();$('fn').select();
+};
 $('no').onclick=()=>$('dlg').close();
 $('df').onsubmit=async e=>{
   e.preventDefault();$('dlg').close();
   fname=$('fn').value.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').replace(/\.pdf\s*$/i,'').replace(/^[\s.]+|[\s.]+$/g,'')||'curtain-measurements';
   $('save').disabled=true;say('Making the PDF…');
-  let b,missing;try{({b,missing}=await pdf())}catch{say('The PDF could not be made. Reload the page and try again.');draw();return}
+  let b,missing;try{({b,missing}=await pdf($('only').checked?mine():pages))}catch{say('The PDF could not be made. Reload the page and try again.');draw();return}
   try{await downloads.save({filename:fname+'.pdf',data:b});say(missing?`Saved ${fname}.pdf, but ${missing} photo${missing>1?'s':''} could not be loaded`:`Saved ${fname}.pdf`)}catch{say('The PDF was not saved')}
   draw();
 };

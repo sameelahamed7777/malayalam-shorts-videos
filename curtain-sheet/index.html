@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Curtain measurement sheet</title>
-<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides and Wifi or Box for Nazool and Shiffon, and enter its name, width and height in centimetres; stitching heights and fabric metres are worked out. Photos can be added. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
+<meta name="claude:search" content="A curtain measurement sheet for curtain makers and fitters. Each A4 page has 12 ready-drawn curtains, three in a row and four rows, on a light grid. Tap a curtain, choose one piece or two sides and Wifi or Box for Nazool and Shiffon, and enter its name, width and height in centimetres; stitching heights and fabric metres are worked out, with project totals. Photos can be added. Each page has a project name, room number and automatic date at the top. Pages are saved and can be exported as an A4 PDF, with a file name you choose. It carries the Marfa Furnitures logo in teal, gold and cream.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="icon.png">
@@ -30,7 +30,7 @@ button:disabled{opacity:.45;cursor:default}
 #ed :focus-visible{outline-color:#a07c3f}
 .pick p{margin:0;display:flex;justify-content:space-between;gap:6px;font-size:14px}.pick span{font-size:14px;font-weight:600}.pick div{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #a08a63;border-radius:8px;overflow:hidden}.pick button{padding:0 4px;border-radius:0;background:#fff;color:#153640}.pick button[aria-pressed=true]{background:#12505f;color:#fff}.pick button:focus-visible{outline-offset:-4px}
 .photo{display:flex;gap:8px;align-items:center}.photo img{width:44px;height:44px;object-fit:cover;border-radius:6px}.photo button{padding:0 12px}.photo #add-p{flex:1}
-#hits img{position:absolute;left:73.8%;top:80.3%;width:19.8%;height:15.9%;object-fit:cover;border:1px solid #153640}
+#hits img{position:absolute;left:73.8%;top:81.1%;width:19.8%;height:16.1%;object-fit:cover;border:1px solid #153640}
 .pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pages button{background:#d3c9b5;color:#153640}
 #pg{min-width:88px;text-align:center}
@@ -48,8 +48,9 @@ input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size
 .kind svg{width:32px;height:36px;flex:none;background:#fff;border-radius:4px}
 #sheet{position:relative;background:#fff;box-shadow:0 8px 28px #15364040;aspect-ratio:210/297;width:100%;max-width:800px;margin:auto}
 #art svg{display:block;width:100%;height:auto}
-#hits button{position:absolute;background:none;padding:0;min-height:0;border-radius:4px;width:31.3%;height:22.2%}
+#hits button{position:absolute;background:none;padding:0;min-height:0;border-radius:4px;width:31.3%;height:22%}
 #hits button[aria-pressed=true]{box-shadow:0 0 0 3px #a07c3f}
+#tot{background:#fff;border-radius:12px;padding:14px 16px;max-width:800px;width:100%;margin:auto}#tot h2{margin:0;font-size:17px;overflow-wrap:anywhere}#tot dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 0}#tot dt{font-size:14px}#tot dd{margin:0;font-size:22px;font-weight:700;line-height:1.2}#tot .red dd{color:#c8201a}#tot p{margin:8px 0 0;font-size:14px}#tot p:empty{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:800px;width:100%;margin:auto}
 .tools button{background:#d3c9b5}
 .tools label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px;font-weight:400}
@@ -78,6 +79,7 @@ input[type=text],input[type=date]{display:block;width:100%;height:44px;font-size
 <label class="room" for="room"><span>Room number</span><input type="text" id="room" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="For this page" disabled></label>
 <label class="room" for="date"><span>Date</span><input type="date" id="date" disabled></label>
 <div id="sheet"><div id="art"></div><img id="logo2" alt=""><div id="hits"></div></div>
+<section id="tot" aria-labelledby="toth"><h2 id="toth"></h2><dl><div><dt>Curtains</dt><dd id="t-n"></dd></div><div class="red"><dt>Nazool fabric</dt><dd id="t-nz"></dd></div><div class="red"><dt>Shiffon fabric</dt><dd id="t-sh"></dd></div></dl><p id="t-m"></p></section>
 <div class="tools"><p id="msg" role="status">Opening your saved curtains…</p><button id="undo" hidden>Undo</button><label><input type="checkbox" id="hide"> Leave out unused curtains</label><button id="del">Delete page</button></div>
 </div></main>
 <dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh">Save as PDF</h2><label for="fn">File name</label><div class="name"><input type="text" id="fn" maxlength="80" autocomplete="off" enterkeyhint="done"><span>.pdf</span></div><label class="only" id="oq" for="only"><input type="checkbox" id="only"><span id="ot"></span></label><div class="acts"><button id="no" type="button">Cancel</button><button id="ok">Save</button></div></form></dialog>
@@ -143,14 +145,30 @@ function cell(c){
   }
   return s;
 }
-const pos=i=>[10+i%3*65,25+Math.floor(i/3)*66.5];
+const pos=i=>[10+i%3*65,25+Math.floor(i/3)*64.8];
 function top(label,t,y,size){ // top right of the page: the value, or a line to write on
   if(!t)return txt(label,147,y,4,'end',400)+line(`M150 ${y+.5}H200`,'#8a8a8a',.25);
   const z=Math.min(size,85/tw(t,1));return txt(t,200,y,z,'end')+txt(label,197-tw(t,z),y,4,'end',400);
 }
+/* ---- project totals: every page with the same project name ---- */
+const same=p=>pages.filter(q=>q.proj.trim()===p.proj.trim());
+function totals(p){ // adds the rounded metres shown on each curtain, so the sum matches by hand
+  const c=same(p).flatMap(q=>q.cells).filter(used),sum=f=>Math.round(c.reduce((t,x)=>t+(+fabric(x.w,x[f])||0),0)*100)/100;
+  return{n:c.length,nz:sum('nz'),sh:sum('sh'),miss:c.filter(x=>!fabric(x.w,'box')).length};
+}
+const lack=m=>m?`${m} curtain${m>1?'s have':' has'} no width, so ${m>1?'their':'its'} fabric is not in the total`:'';
+function foot(p){ // bottom of the project's last page
+  if(same(p).at(-1)!==p)return'';
+  const t=totals(p),part=(label,v,unit,x,red)=>{
+    const s=txt(label,x,289.2,3.6,'start',400),e=x+tw(label,3.6)*.95+1.5;
+    const val=v?txt(v+unit,e,289.2,5.4,'start'):line(`M${e} 289.7H${e+16}`,'#8a8a8a',.25)+(unit?txt(unit.trim(),e+17,289.2,3,'start',400):'');
+    return s+(red?val.replaceAll(INK,RED):val);
+  };
+  return line('M10 283.6H200',GOLD,.5)+part('Total curtains',t.n,'',10)+part('Total Nazool fabric',t.nz,' m',58,1)+part('Total Shiffon fabric',t.sh,' m',132,1)+(t.miss?txt(lack(t.miss),10,293,2.8,'start',400):'');
+}
 function sheet(p){
   let g='';for(let x=5;x<210;x+=5)g+=`M${x} 0V297`;for(let y=5;y<297;y+=5)g+=`M0 ${y}H210`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#e2dacb" stroke-width=".18" fill="none"/>`+top('Project',p.proj,9,5.6)+top('Room no.',p.room,16.5,7)+top('Date',p.date.split('-').reverse().join('/'),23,4.6)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="2100" height="2970" font-family="${FONT}"><rect width="210" height="297" fill="#fff"/><path d="${g}" stroke="#e2dacb" stroke-width=".18" fill="none"/>`+foot(p)+top('Project',p.proj,9,5.6)+top('Room no.',p.room,16.5,7)+top('Date',p.date.split('-').reverse().join('/'),23,4.6)
     +p.cells.map((c,i)=>$('hide').checked&&!used(c)?'':`<g transform="translate(${pos(i)})">${cell(c)}</g>`).join('')+'</svg>';
 }
 
@@ -187,6 +205,9 @@ function draw(){
   pic($('ph'),c.p);$('photo').hidden=!assets&&!c.p;$('add-p').hidden=!assets;$('add-p').disabled=busy;$('add-p').textContent=busy?'Adding photo…':c.p?'Change':'Add photo';$('rm-p').hidden=!c.p;
   $('which').textContent='Curtain '+(sel+1);
   for(const f of['proj','room','date']){if($(f).value!==page()[f])$(f).value=page()[f];$(f).disabled=!ready}
+  const T=totals(page()),P=same(page()).length;
+  $('toth').textContent=`Total for ${page().proj.trim()||'pages with no project name'} (${P} page${P>1?'s':''})`;
+  $('t-n').textContent=T.n;$('t-nz').textContent=T.nz+' m';$('t-sh').textContent=T.sh+' m';$('t-m').textContent=lack(T.miss);
   $('pg').textContent=`Page ${cur+1} of ${pages.length}`;
   $('prev').disabled=!cur;$('next').disabled=cur===pages.length-1;
   $('add').disabled=$('del').disabled=!ready;$('ed').disabled=!ready;$('undo').hidden=!undo;$('save').disabled=!ready||!downloads;
@@ -287,7 +308,7 @@ async function pdf(list){
   }
   return{b:doc.output('blob'),missing};
 }
-const mine=()=>pages.filter(p=>p.proj.trim()===page().proj.trim());
+const mine=()=>same(page());
 $('save').onclick=()=>{
   const m=mine().length,mix=m<pages.length;$('fn').value=page().proj.trim()||fname;$('oq').hidden=!mix;$('only').checked=mix;
   $('ot').textContent=`Only ${page().proj.trim()||'pages with no project name'} (${m} of ${pages.length} pages)`;
